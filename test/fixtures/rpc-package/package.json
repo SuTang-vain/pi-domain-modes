@@ -1,0 +1,13 @@
+{
+  "name": "pi-domain-modes-rpc-fixture",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "keywords": ["pi-package"],
+  "pi": {
+    "extensions": [
+      "../../../extensions/domain-mode.ts",
+      "./tool-policy.ts"
+    ]
+  }
+}

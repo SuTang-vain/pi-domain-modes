@@ -1,0 +1,22 @@
+{
+  "name": "fixture-development",
+  "description": "Development tool-policy fixture",
+  "skills": ["./skills"],
+  "prompts": ["./prompts"],
+  "instructions": "./instructions.md",
+  "tools": {
+    "allow": ["read", "dev_fixture", "deferred_fixture"],
+    "deny": []
+  },
+  "agents": [
+    {
+      "name": "fixture-agent",
+      "prompt": "./agent.md",
+      "definition": {
+        "description": "Fixture runtime agent",
+        "tools": ["read"],
+        "model": "inherit"
+      }
+    }
+  ]
+}

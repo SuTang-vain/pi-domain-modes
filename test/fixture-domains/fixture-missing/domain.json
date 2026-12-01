@@ -1,0 +1,8 @@
+{
+  "name": "fixture-missing",
+  "description": "Missing required-tool fixture",
+  "tools": {
+    "allow": ["absent_fixture"],
+    "deny": []
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "fixture-hidden",
+  "description": "Hidden required-tool fixture",
+  "tools": {
+    "allow": ["hidden_fixture"],
+    "deny": []
+  }
+}

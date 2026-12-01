@@ -1,0 +1,9 @@
+{
+  "name": "fixture-writing",
+  "description": "Writing tool-policy fixture",
+  "skills": ["./skills"],
+  "tools": {
+    "allow": ["read", "write_fixture", "dev_fixture"],
+    "deny": ["dev_fixture", "deferred_fixture"]
+  }
+}

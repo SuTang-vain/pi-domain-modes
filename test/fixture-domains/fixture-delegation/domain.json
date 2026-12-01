@@ -1,0 +1,8 @@
+{
+  "name": "fixture-delegation",
+  "description": "Delegation approval fixture",
+  "tools": {
+    "allow": ["read", "subagent"],
+    "deny": []
+  }
+}
