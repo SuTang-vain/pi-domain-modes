@@ -305,6 +305,10 @@ export function createDomainModeExtension(pi: ExtensionAPI, options: DomainModeO
 		].join("\n");
 	}
 
+	function notifyStatus(ctx: ExtensionCommandContext): void {
+		ctx.ui.notify(statusText(), diagnostics.length > 0 || toolPolicyFailure ? "warning" : "info");
+	}
+
 	async function backgroundWorkClear(): Promise<{ clear: boolean; reason?: string }> {
 		const subagentsAvailable =
 			pi.getAllTools().some((tool) => tool.name === "subagent") ||
@@ -500,7 +504,7 @@ export function createDomainModeExtension(pi: ExtensionAPI, options: DomainModeO
 				return;
 			}
 			if (args === "status") {
-				ctx.ui.notify(statusText(), diagnostics.length > 0 || toolPolicyFailure ? "warning" : "info");
+				notifyStatus(ctx);
 				return;
 			}
 			if (args === "") {
@@ -508,9 +512,17 @@ export function createDomainModeExtension(pi: ExtensionAPI, options: DomainModeO
 					ctx.ui.notify(listText(), "info");
 					return;
 				}
-				const choice = await ctx.ui.select("Task domain", [...domains.keys()].sort().concat("off"));
+				const current = activeDomain && domains.has(activeDomain) ? activeDomain : undefined;
+				const names = [...domains.keys()].sort();
+				const choices = current ? [current, ...names.filter((name) => name !== current), "off"] : ["off", ...names];
+				const choice = await ctx.ui.select(`Task domain (current: ${activeDomain ?? "off"})`, choices);
 				if (!choice) return;
-				await switchDomain(choice === "off" ? undefined : choice, ctx);
+				const next = choice === "off" ? undefined : choice;
+				if (next === activeDomain) {
+					notifyStatus(ctx);
+					return;
+				}
+				await switchDomain(next, ctx);
 				return;
 			}
 			const parsed = parseSwitchArguments(args);

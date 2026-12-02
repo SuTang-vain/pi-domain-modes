@@ -48,6 +48,8 @@ function runtime(
 		cancelNewSession?: boolean;
 		projectDomains?: boolean;
 		trusted?: boolean;
+		interactive?: boolean;
+		selectChoice?: string;
 		cwd?: string;
 	} = {},
 ) {
@@ -55,6 +57,7 @@ function runtime(
 	const handlers = new Map<string, Handler>();
 	const emitted: Array<{ name: string; definition: { model?: string; tools?: string[] } }> = [];
 	const notifications: string[] = [];
+	const selections: Array<{ title: string; options: string[] }> = [];
 	const eventListeners = new Map<string, Handler>();
 	const replacement: { entries: Entry[]; messages: Array<Record<string, unknown>> } = { entries: [], messages: [] };
 	const backgroundRuns = [...(options.backgroundRuns ?? [])];
@@ -126,12 +129,16 @@ function runtime(
 		projectDomains: options.projectDomains,
 	});
 	const ctx = {
-		hasUI: false,
+		hasUI: options.interactive ?? false,
 		cwd: options.cwd ?? process.cwd(),
 		isProjectTrusted: () => options.trusted ?? true,
 		ui: {
 			notify(message: string) {
 				notifications.push(message);
+			},
+			async select(title: string, selectOptions: string[]) {
+				selections.push({ title, options: [...selectOptions] });
+				return options.selectChoice && selectOptions.includes(options.selectChoice) ? options.selectChoice : undefined;
 			},
 			setStatus() {},
 		},
@@ -162,6 +169,7 @@ function runtime(
 		entries,
 		emitted,
 		notifications,
+		selections,
 		replacement,
 		get newSessions() {
 			return newSessions;
@@ -484,6 +492,32 @@ test("runtime registration adds a local package once and survives session reload
 	assert.deepEqual(resources, { skillPaths: [], promptPaths: [] });
 	await loaded.domain("status");
 	assert.doesNotMatch(loaded.notifications.at(-1) ?? "", /Duplicate domain registered/);
+});
+
+test("interactive selector presents and inspects the current domain without changing state", async () => {
+	const off = runtime([], { interactive: true });
+	await off.domain("");
+	assert.equal(off.selections[0]?.title, "Task domain (current: off)");
+	assert.equal(off.selections[0]?.options[0], "off");
+	assert.equal(off.entries.length, 0);
+
+	const active = runtime([], { interactive: true });
+	await active.domain("fixture-development");
+	await active.domain("");
+	assert.equal(active.selections[0]?.title, "Task domain (current: fixture-development)");
+	assert.equal(active.selections[0]?.options[0], "fixture-development");
+	assert.equal(active.selections[0]?.options.at(-1), "off");
+	assert.equal(active.entries.at(-1)?.data?.domain, "fixture-development");
+	assert.equal(active.entries.at(-1)?.data?.generation, 1);
+	assert.equal(active.reloads, 1);
+
+	const inspect = runtime([], { interactive: true, selectChoice: "fixture-development" });
+	await inspect.domain("fixture-development");
+	await inspect.domain("");
+	assert.equal(inspect.entries.at(-1)?.data?.generation, 1);
+	assert.equal(inspect.reloads, 1);
+	assert.match(inspect.notifications.at(-1) ?? "", /Active domain: fixture-development/);
+	assert.match(inspect.notifications.at(-1) ?? "", /Skill roots:/);
 });
 
 test("unknown domains leave the session unchanged and status exposes diagnostics", async () => {

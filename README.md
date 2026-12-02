@@ -49,7 +49,7 @@ The generator refuses to overwrite an existing domain by default. `--force` repl
 
 Use these commands in Pi:
 
-- `/domain` opens the selector when a UI is available. Without a UI, it lists domains.
+- `/domain` opens the selector with the current state first when a UI is available. Selecting the current state reports its status without a reload. Without a UI, it lists domains.
 - `/domain list` lists known domains.
 - `/domain status` reports state, tools, resources, agents, and diagnostics.
 - `/domain NAME` activates a domain and reloads the current session.
